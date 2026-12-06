@@ -48,6 +48,24 @@ class BaseModuleService:
         with store.edit(self.MODULE):
             return self._create_entry(values)
 
+    def update_entry(
+        self, entry_id: int, values: dict[str, Any]
+    ) -> tuple[dict[str, Any] | None, str]:
+        """合并更新已有记录（负责人补报、凭据变更等）；业务钩子留在子类。"""
+        with store.edit(self.MODULE):
+            entry = store.find(self.MODULE, entry_id)
+            if entry is None:
+                return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
+            for key, value in (values or {}).items():
+                if value is None:
+                    continue
+                entry[key] = value
+            self.after_update(entry, values)
+            return entry, f"{self.ENTITY}已更新"
+
+    def after_update(self, entry, values):
+        pass
+
     def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         missing = [
             field for field in self.REQUIRED_FIELDS

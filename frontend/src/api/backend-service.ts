@@ -68,3 +68,40 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+/** 轮换候选筛选：按证书类型、批准用途过滤，按有效期排序，服务端去重分页。 */
+export async function listCandidates(
+  params: Record<string, string | number | undefined>,
+): Promise<PageResult> {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') query.set(key, String(value))
+  }
+  const response = await request(`/api/certificate/candidates?${query.toString()}`)
+  if (!response.ok) throw new Error('轮换候选查询失败')
+  return (await response.json()) as PageResult
+}
+
+/** 轮换待审清单：含候选凭据核验结果与退回重查理由。 */
+export async function listPendingReview(
+  params: Record<string, string | number | undefined> = {},
+): Promise<PageResult> {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') query.set(key, String(value))
+  }
+  const response = await request(`/api/rotate/pending-review?${query.toString()}`)
+  if (!response.ok) throw new Error('轮换待审清单读取失败')
+  return (await response.json()) as PageResult
+}
+
+/** 值班员选定候选 C2 替换 C1 后，轮换员按所选候选一次性登记并提交。 */
+export async function submitRotationSelection(
+  values: Record<string, string>,
+): Promise<ActionResult> {
+  const response = await request('/api/rotate/submit-selection', {
+    method: 'POST',
+    body: JSON.stringify({ values }),
+  })
+  return (await response.json()) as ActionResult
+}

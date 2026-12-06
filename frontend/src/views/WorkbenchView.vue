@@ -6,6 +6,9 @@
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
       <div class="page-actions">
+        <RouterLink v-if="props.moduleKey === 'certificate'" class="btn primary" data-testid="goto-candidates" to="/candidates">
+          轮换候选筛选
+        </RouterLink>
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
